@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Sistema CRUD de Estudiantes</title>
+<style>
+body{font-family:Arial;background:#eef2f7;padding:25px}
+main{background:white;padding:25px;max-width:850px;margin:auto;border-radius:10px}
+h1{color:#174a7e;text-align:center}
+input{padding:12px;margin:5px;width:90%}
+button{padding:10px;background:#1769aa;color:white;border:0;margin:5px;cursor:pointer}
+.borrar{background:#c0392b}
+table{width:100%;margin-top:20px;border-collapse:collapse}
+td,th{border:1px solid #ccc;padding:9px}
+th{background:#174a7e;color:white}
+</style>
+</head>
+<body>
+<main>
+<h1>Registro de Estudiantes</h1>
+<input id="id" type="hidden">
+<input id="nombre" placeholder="Nombre"><br>
+<input id="apellido" placeholder="Apellido"><br>
+<input id="matricula" placeholder="Matrícula"><br>
+<input id="correo" placeholder="Correo"><br>
+<input id="carrera" placeholder="Carrera"><br>
+<button onclick="guardar()">Guardar / Actualizar</button>
+<button onclick="limpiar()">Limpiar</button>
+<h2>Consultar registros</h2>
+<input id="buscar" placeholder="Buscar..." oninput="mostrar()">
+<table>
+<thead><tr><th>Nombre</th><th>Apellido</th><th>Matrícula</th><th>Correo</th><th>Carrera</th><th>Acciones</th></tr></thead>
+<tbody id="tabla"></tbody>
+</table>
+</main>
+<script>
+let datos=JSON.parse(localStorage.getItem("estudiantes")||"[]");
+function guardar(){
+let id=document.getElementById("id").value;
+let x={
+nombre:nombre.value,apellido:apellido.value,
+matricula:matricula.value,correo:correo.value,
+carrera:carrera.value
+};
+if(Object.values(x).some(v=>!v.trim())){alert("Complete todos los campos");return}
+if(id){datos=datos.map(d=>d.id==id?{...x,id}:d)}
+else{x.id=Date.now().toString();datos.push(x)}
+localStorage.setItem("estudiantes",JSON.stringify(datos));
+limpiar();mostrar();alert("Registro guardado correctamente");
+}
+function editar(id){
+let x=datos.find(d=>d.id==id);
+document.getElementById("id").value=x.id;
+nombre.value=x.nombre;apellido.value=x.apellido;
+matricula.value=x.matricula;correo.value=x.correo;carrera.value=x.carrera;
+}
+function borrar(id){
+if(confirm("¿Desea borrar este registro?")){
+datos=datos.filter(d=>d.id!=id);
+localStorage.setItem("estudiantes",JSON.stringify(datos));mostrar();
+}}
+function limpiar(){
+document.querySelectorAll("input").forEach(i=>i.value="");
+}
+function mostrar(){
+let q=document.getElementById("buscar").value.toLowerCase();
+tabla.innerHTML="";
+datos.filter(x=>Object.values(x).some(v=>String(v).toLowerCase().includes(q)))
+.forEach(x=>{
+let f=tabla.insertRow();
+[x.nombre,x.apellido,x.matricula,x.correo,x.carrera].forEach(v=>f.insertCell().textContent=v);
+let c=f.insertCell();
+c.innerHTML=`<button onclick="editar('${x.id}')">Editar</button><button class="borrar" onclick="borrar('${x.id}')">Borrar</button>`;
+});
+}
+mostrar();
+
+
+
+
